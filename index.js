@@ -90,6 +90,7 @@ class NightZero extends Room {
 
 const app = express();
 app.get('/', (_, res) => res.send('Night Zero: servidor online'));
+app.get('/jogo', (_, res) => res.sendFile(__dirname + '/night-zero-online.html'));
 app.get('/health', (_, res) => res.json({ ok: true, uptime: process.uptime() }));
 
 const jogo = new Server({ transport: new WebSocketTransport({ server: http.createServer(app) }) });
