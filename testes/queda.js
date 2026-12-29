@@ -1,0 +1,10 @@
+const {abre,w,placar}=require('./comum');const ok=placar();const[,,arq,port]=process.argv;const cp=require('child_process');
+(async()=>{const srv=cp.spawn('node',[process.argv[4]],{env:{...process.env,PORT:port},stdio:'ignore'});await w(1800);const{br,ps:[a,b]}=await abre(arq,2,port);const cod=String(1000+Math.random()*9000|0);
+ for(const[p,n]of[[a,'Ana'],[b,'Bia']]){await p.waitForFunction('!!window.Colyseus');await p.evaluate(`perfil={id:'NZ123456',a:[],n:'${n}',p:0};mostrar('main');abrirMulti();0`);await p.click('[data-a=camp]');await p.fill('#codSala',cod);await p.evaluate(`$('multi').querySelector('[data-s=camp]').click()`);await p.waitForFunction('!!online&&!!sala',null,{polling:200});
+  await p.evaluate(`clearTimeout(esp);$('load').style.display='none';vistas.add(0);estado='jogo';setInterval(()=>{j.vida=500;if(estado==='cena'&&$('cena').style.display!=='flex')estado='jogo'},50);0`)}
+ await w(800);const id=await b.evaluate('sala.peers().find(x=>x.sameTab).peer');ok('sincronizado',await b.evaluate('!!sala.convidado()'));
+ await b.evaluate('WS.at(-1).close()');await w(700);ok('amigo que caiu some da tela do outro',await a.evaluate('amigos.length')===0);await w(3000);
+ ok('convidado reconecta sozinho com o mesmo id',await b.evaluate('sala.peers().find(x=>x.sameTab).peer')===id&&await b.evaluate('WS.length')>=2&&await a.evaluate('amigos.length')===1);ok('e volta a sincronizar',await b.evaluate('!!sala.convidado()'));
+ await a.evaluate('WS.at(-1).close()');await w(3500);ok('host cai e volta: Bia host, Ana convidada',await b.evaluate('!sala.convidado()&&amigos.length===1')&&await a.evaluate('!!sala.convidado()&&amigos.length===1'));
+ srv.kill();await w(3500);const r=await a.evaluate(`(async()=>{const e=ini[0];for(let n=0;n<8&&ini.includes(e);n++){matar(e);await new Promise(f=>setTimeout(f,120))}return!ini.includes(e)})()`);ok('servidor morreu: da para continuar jogando sozinho',r);
+ ok('sem erros de pagina',!a.erros.length&&!b.erros.length,[...a.erros,...b.erros]);console.log('falhas',ok.f());await br.close()})().catch(e=>{console.log('ERRO',e.message.slice(0,500));process.exit(1)});
