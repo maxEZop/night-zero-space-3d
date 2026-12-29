@@ -150,10 +150,12 @@ input:focus{border-bottom-color:var(--verde)}input::placeholder{color:#120a1c99}
 </style>
 </head>
 <body>
+<div id="partida" style="position:fixed;inset:0;z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;background:#120a1c;color:#fff;font:600 16px/1.5 sans-serif"><b style="font-size:26px">NIGHT ZERO <span style="color:#2fd35a">SPACE 3D</span></b><p>Carregando...</p><p>Se esta tela não sair, o arquivo foi aberto em uma prévia que não roda o jogo.<br>Abra com o <b>Chrome</b> ou o <b>Safari</b> atualizado.</p><small id="partidaErro" style="color:#ff8080"></small></div>
+<script>window.onerror=function(m,a,l){var e=document.getElementById('partidaErro');if(e)e.textContent='Erro: '+m+' ('+l+')'}</script>
 <div id="jogo"><canvas id="c"></canvas><div id="cam"><i></i></div>
 <div id="hud"><span id="info"></span><span id="pts"></span></div>
 <div id="ctl"><div id="ana"><i></i></div><div id="bts"><button id="gir">Giro</button><button id="ond">Onda</button><button id="dsh">Dash</button><button id="troca">Trocar</button><button id="atk">Atirar</button><button id="ser">Seringa</button><button id="rec">Recarga</button></div></div>
-<div id="tela"><h1 id="titulo">Night zero space 3D</h1><p id="txt">Sobreviva aos 15 capítulos. No último, Scaroom desafia você.
+<div id="tela" style="display:none"><h1 id="titulo">Night zero space 3D</h1><p id="txt">Sobreviva aos 15 capítulos. No último, Scaroom desafia você.
 
 Computador: WASD anda, mouse ou setas olham, clique ataca, Q troca, V seringa (+100), X recarrega, espaço dash, F giro, G onda.
 Celular: analógico esquerdo anda, arraste o dedo na tela para virar.</p><button id="skin">Skin: Minha personagem</button><button id="ir">Jogar</button></div></div>
@@ -240,7 +242,7 @@ const emPe=matchMedia('(orientation:portrait) and (pointer:coarse)');let lado=0,
 const vet=(x,y)=>lado===1?[y,-x]:lado===-1?[-y,x]:[x,y];
 const local=e=>lado===1?[e.clientY,innerWidth-e.clientX]:lado===-1?[innerHeight-e.clientY,e.clientX]:[e.clientX,e.clientY];
 function orientar(){const n=emPe.matches?inclina:0;if(n===lado)return;lado=n;$('jogo').classList.toggle('r90',n===1);$('jogo').classList.toggle('r270',n===-1);dispatchEvent(new Event('girou'))}
-orientar();emPe.addEventListener('change',orientar);
+orientar();if(emPe.addEventListener)emPe.addEventListener('change',orientar);else emPe.addListener(orientar);addEventListener('resize',orientar);
 // sensor: descobre qual lateral do aparelho esta para cima (no iOS o evento so chega com permissao; la fica o lado padrao)
 addEventListener('deviceorientation',e=>{if(e.beta===null||e.gamma===null)return;
   const cima=-Math.cos(e.beta*Math.PI/180)*Math.sin(e.gamma*Math.PI/180);if(Math.abs(cima)>.5&&Math.sign(cima)!==inclina){inclina=Math.sign(cima);orientar()}});
@@ -402,9 +404,9 @@ function desenhar(agora){if(!mapa||estado==='menu'||estado==='carregando')return
   const b=ini.find(e=>e.boss);if(b){const w=Math.min(360,W*.45),x=(W-w)/2;g.textAlign='center';g.font="bold 18px 'Chakra Petch',sans-serif";g.fillStyle='#fff';g.fillText(fase===13?'IV ATOMAIC':'SCAROOM',W/2,86);g.textAlign='left';ret(x-2,92,w+4,14,'#000');ret(x,94,w*Math.max(0,b.vida)/5000,10,'#e0142a')}
 }
 let ant=0;const texto=(id,s)=>{const el=$(id);if(el._t!==s){el._t=s;el.textContent=s;el.dataset.t=s}};let serN=-1; // so mexe no DOM quando muda
-function laco(t){const dt=Math.min(.033,(t-ant)/1000);ant=t;if(estado==='jogo')atualizar(dt);desenhar(t);
+function laco(t){requestAnimationFrame(laco);const dt=Math.min(.033,(t-ant)/1000);ant=t;if(estado==='jogo')atualizar(dt);desenhar(t);
   if(j){texto('info',`Vida ${j.vida>0?j.vida:0} | ${inf?'Ronda '+inf:'Capítulo '+(fase+1)+'/15'}, $${loja.m} | ${j.arma.t==='faca'?SW.n:GUN.n}${armas[j.arma.t].tiro?' '+j.arma.mun:''}`);texto('pts',pts+(combo>1?' x'+combo:''))}
-  if(j){texto('ser','Seringa');if(serN!==j.ser)$('ser').dataset.n=serN=j.ser}if(j)texto('atk',armas[j.arma.t].tiro?'Atirar':j.arma.t==='faca'?'Espada':'Bater');requestAnimationFrame(laco)}
+  if(j){texto('ser','Seringa');if(serN!==j.ser)$('ser').dataset.n=serN=j.ser}if(j)texto('atk',armas[j.arma.t].tiro?'Atirar':j.arma.t==='faca'?'Espada':'Bater');}
 requestAnimationFrame(laco);
 const caixa=$('jogo');caixa.insertAdjacentHTML('beforeend','<div id="aj"><button data-a="abrir">Ajustar HUD</button><span><button data-a="s-">Menor</button><button data-a="s+">Maior</button><button data-a="o-">Mais transparente</button><button data-a="o+">Mais visível</button><button data-a="zero">Restaurar</button><button data-a="ok">Pronto</button></span></div>');
 const aj=$('aj'),pecas=['ana','dsh','troca','atk','ser','rec'];let hud={s:null,o:.8,p:{}},editando=false,arr=null;
@@ -521,7 +523,7 @@ function disco(c,W,H,t){if(!capaDisco.width)return;
 const HIST={"0": ["A traidora", "Uma militar espacial, traidora da cúpula, é presa. Mas alienígenas invadem a cidadela.", "A grande heroína pega uma arma e uma espada. Ela está no subsolo da cidadela."]},vistas=new Set();
 function contarHistoria(){const h=HIST[fase];if(!h||inf||estado!=='jogo'||vistas.has(fase))return;vistas.add(fase);
   cena('<h2 style="color:#ffd34d">'+h[0].toUpperCase()+'</h2>'+h.slice(1).map(p=>'<p style="max-width:30em;margin:6px 0">'+p+'</p>').join(''),()=>{if(fase===0)correntes()})}
-function animaTela(t){musicaMenu();const m=$(estado==='carregando'?'lc':'mc');
+function animaTela(t){requestAnimationFrame(animaTela);musicaMenu();const m=$(estado==='carregando'?'lc':'mc');
   $('mir').style.display=estado==='jogo'?'':'none';$('sair').style.display=estado==='jogo'||estado==='morto'?'':'none';
   if(m.offsetParent!==null||m.clientWidth){const W=m.width=m.clientWidth,H=m.height=m.clientHeight,c=m.getContext('2d'),a=(t-t0)/1000;
     const txt=(s,x,y,sz,cor,f='Impact,sans-serif')=>{c.font=`${sz}px ${f}`;c.textAlign='center';c.lineJoin='round';c.lineWidth=sz/7;c.strokeStyle='#000';c.strokeText(s,x,y);c.fillStyle=cor;c.fillText(s,x,y)};
@@ -532,7 +534,7 @@ function animaTela(t){musicaMenu();const m=$(estado==='carregando'?'lc':'mc');
       if(estado==='carregando'){const i=corrida[a*14%corrida.length|0],h=H*.42,w=h*i.width/i.height||h;const x=((a*.45)%1.2-.1)*W;c.drawImage(i,x,H*.3,w,h);c.fillStyle='#000';c.fillRect(0,H*.72,W,5);c.fillRect(W*.2,H*.86,W*.6*Math.min(1,a/1.8),14);txt(inf?`RONDA ${inf}`:tituloCap(),W/2,H*.2,34,'#ffd34d');txt('CARREGANDO...',W/2,H*.83,18,'#fff')}
       else{disco(c,W,H,t);const e=1-Math.pow(1-Math.min(1,a*2),3),h=H*1.15,w=h*heroi.width/heroi.height||0;c.save();c.translate(-(1-e)*W*.5+W*.04,Math.sin(t/700)*5);c.rotate(-.04);c.fillStyle='#e0142a';c.fillRect(-10,10,w+24,h);c.drawImage(heroi,2,0,w,h);c.restore();
         txt('NIGHT ZERO',W*.7,H*.15,Math.min(46,W/17),'#fff');txt('SPACE 3D',W*.7,H*.29,Math.min(60,W/13),'#2fd35a');if(a<1.2)txt('ドン!!',W*.45,H*(.2+a*.04),44,'#e0142a')}}}
-  requestAnimationFrame(animaTela)}
+  }
 requestAnimationFrame(animaTela);
 let nivel=0,inf=0,lib=+ler('lib')||0;
 const NOMES=['Fácil','Normal','Difícil','Especialista','Mestre'],menuBtn=(a,t)=>`<button data-m="${a}">${t}</button>`;
@@ -1009,5 +1011,6 @@ matar=e=>{if(online&&online.m==='camp'&&sala?.convidado?.()){const t=Date.now();
 // interface: acende Mira e Lock on enquanto estao ligados
 setInterval(()=>{$('mir').classList.toggle('on',!!mira);$('lock').classList.toggle('on',travado)},100);
 </script>
+<script>document.getElementById('partida').remove()</script>
 </body>
 </html>
