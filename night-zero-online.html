@@ -864,6 +864,7 @@ SALA=Promise.resolve({async join(nome){
   return api}});
 let fasePedida=1,redeSala=null;
 const matarReal=matar;
+const SERVIDOR_PADRAO='https://night-zero-space-3d.onrender.com';
 matar=e=>{if(online&&online.m==='camp'&&sala?.convidado?.()){const t=Date.now();if(t-(e.enviado||0)>150){e.enviado=t;sala.acerto(e.nid)}return}matarReal(e)};
 {const st=salaTela;salaTela=m=>{st(m);const d=$('multi').firstElementChild;
   d.insertAdjacentHTML('beforeend','<br><br><input id="urlServ" placeholder="https://seu-servidor.onrender.com" style="width:80%"> <button data-pub>Sala pública</button><br><small>0000 = sala pública (até 4). Outro código = sala com amigos.</small>');
