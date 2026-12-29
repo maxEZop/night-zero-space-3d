@@ -429,7 +429,7 @@ function desenhar(agora){if(!mapa||telaCheia||estado==='menu'||estado==='carrega
   const C=Math.cos(j.a),S=Math.sin(j.a),lista=[];
   const ver=(o,tipo,x=o.x,y=o.y)=>{const dx=(x-j.x)/T,dy=(y-j.y)/T,f=dx*C+dy*S;if(f<=.2)return;const sx=W/2+(dy*C-dx*S)/f*plano,m=plano/f*1.2;if(sx>-m&&sx<W+m)lista.push({f,sx,o,tipo})}; // fora da tela nao entra na lista
   const rede=online&&online.m==='camp'&&sala?.convidado?.();ini.forEach(e=>{visual(e,rede);ver(e,'i',e.px,e.py)});itens.forEach(e=>ver(e,'a'));tiros.forEach(e=>ver(e,'t'));
-  mortos.forEach(e=>ver(e,'m'));restos.forEach(e=>ver(e,'r'));moedas.forEach(e=>ver(e,'c'));if(barraca)ver(barraca,'b');if(porta)ver(porta,'p');pessoas.forEach(e=>{if(e.peer){visual(e,1);ver(e,'n',e.px,e.py)}else ver(e,'n')});portas.forEach(e=>ver(e,'f'));gore=gore.filter(p=>agora-p.t0<900);for(const p of gore){const a=Math.max(0,agora-p.t0)/1000;ver({x:p.x+p.vx*a,y:p.y+p.vy*a,h:Math.max(.02,.5+p.vz*a-3.5*a*a),c:p.c,g:p.g},'s')}if(npc)ver(npc,'n');
+  mortos.forEach(e=>ver(e,'m'));restos.forEach(e=>ver(e,'r'));moedas.forEach(e=>ver(e,'c'));if(barraca)ver(barraca,'b');if(porta)ver(porta,'p');pessoas.forEach(e=>{if(e.peer){visual(e,1);ver(e,'n',e.px,e.py)}else ver(e,'n')});portas.forEach(e=>ver(e,'f'));gore=gore.filter(p=>agora-p.t0<900);if(gore.length>900)gore=gore.slice(-900);for(const p of gore){const a=Math.max(0,agora-p.t0)/1000;ver({x:p.x+p.vx*a,y:p.y+p.vy*a,h:Math.max(.02,.5+p.vz*a-3.5*a*a),c:p.c,g:p.g},'s')}if(npc)ver(npc,'n');
   const corpo=(img,sx,f,u,esc,ey=1,sobe=0)=>{const h=img.height*esc*ey,w=img.width*esc,x0=sx-w/2,y0=mx+u/2-h-sobe;if(!img.width)return;
     const fimC=Math.min(z.length,Math.ceil((x0+w)/P));
     for(let c=Math.floor(Math.max(0,x0)/P);c<fimC;c++){if(f>=z[c])continue;const de=c;while(c<fimC&&f<z[c])c++; // um desenho por trecho visivel
@@ -443,7 +443,7 @@ function desenhar(agora){if(!mapa||telaCheia||estado==='menu'||estado==='carrega
       else if(o.atk>0){const q=Q[k+'_k'],c=1-o.atk/.4,b=Math.sin(c*Math.PI);img=q[Math.min(q.length-1,c*q.length|0)];eg=1+b*(armas[o.arma.t].tiro?.03:.13);ey=1+b*.03}
       else{const anda=Math.min(1,o.pv/60),p=o.pf*Math.PI/2;img=base[o.pf%base.length|0];sobe=Math.abs(Math.sin(p))*u*.022*anda;ey=1+Math.cos(p*2)*.018*anda+Math.sin(agora/420+o.x)*.012*(1-anda)}
       corpo(img,sx,f,u,esc*eg,ey,sobe)}
-    else if(t==='s'){if(f<z[Math.max(0,Math.min(z.length-1,sx/P|0))]){const q=Math.min(16,Math.max(2,u*.025*o.g));g.fillStyle=o.c;g.beginPath();g.ellipse(sx,mx+u*(.5-o.h),q/2,q*.75,0,0,7);g.fill()}}
+    else if(t==='s'){if(f<z[Math.max(0,Math.min(z.length-1,sx/P|0))]){const q=Math.min(16,Math.max(2,u*.025*o.g));if(q<5)ret(sx-q/2,mx+u*(.5-o.h)-q*.6,q*.9,q*1.2,o.c);else{g.fillStyle=o.c;g.beginPath();g.ellipse(sx,mx+u*(.5-o.h),q/2,q*.75,0,0,7);g.fill()}}}
     else if(t==='p'){corpo(PORTA,sx,f,u,u/96)}
     else if(t==='b'){corpo(TENDA,sx,f,u,u*1.05/112);if(f<3&&f<z[Math.max(0,Math.min(z.length-1,sx/P|0))]){g.textAlign='center';g.font='bold 16px sans-serif';g.fillStyle='#ffd34d';g.fillText('ÁREA SEGURA',sx,mx-u*.62);g.textAlign='left'}}
     else if(t==='c'){if(f<z[Math.max(0,Math.min(z.length-1,sx/P|0))]){const rr=u*.09,larg=Math.abs(Math.cos(agora/220))*rr+2,y=mx+u*.3;g.fillStyle='#a8741a';g.beginPath();g.ellipse(sx,y,larg,rr,0,0,7);g.fill();g.fillStyle='#ffd34d';g.beginPath();g.ellipse(sx,y,larg*.7,rr*.72,0,0,7);g.fill()}}
